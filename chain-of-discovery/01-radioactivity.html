@@ -1,0 +1,1214 @@
+<title>Chain of Discovery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg: #F2F3F6; --bg-raised: #FFFFFF; --ink: #171B22; --ink-soft: #4B5262; --ink-faint: #838B9C;
+    --rule: #D6D9E0; --rule-soft: #E4E6EC;
+
+    --c-phen:   #4A3F9E;  --c-phen-bg:   #F1F0FC;
+    --c-pkg:    #0F6E73;  --c-pkg-bg:    #EFFAFA;
+    --c-app:    #9C5B0E;  --c-app-bg:    #FDF6EC;
+    --c-anom:   #B23A48;  --c-anom-bg:   #FDEEEF;
+    --c-xref:   #3D5A80;  --c-xref-bg:   #EEF2F7;
+
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-body: 'IBM Plex Sans', -apple-system, Segoe UI, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg: #12151C; --bg-raised: #1A1F29; --ink: #E7E9EE; --ink-soft: #A9AFBD; --ink-faint: #6B7280;
+      --rule: #2C3240; --rule-soft: #232834;
+      --c-phen-bg:#211c3d70; --c-pkg-bg:#0d2a2c70; --c-app-bg:#2a220f70; --c-anom-bg:#3a171b70; --c-xref-bg:#1c2a3a70;
+      --c-phen:#B4AAF0; --c-pkg:#5FC9CE; --c-app:#E3AA5C; --c-anom:#E88A93; --c-xref:#8FB3D9;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg: #12151C; --bg-raised: #1A1F29; --ink: #E7E9EE; --ink-soft: #A9AFBD; --ink-faint: #6B7280;
+    --rule: #2C3240; --rule-soft: #232834;
+    --c-phen-bg:#211c3d70; --c-pkg-bg:#0d2a2c70; --c-app-bg:#2a220f70; --c-anom-bg:#3a171b70; --c-xref-bg:#1c2a3a70;
+    --c-phen:#B4AAF0; --c-pkg:#5FC9CE; --c-app:#E3AA5C; --c-anom:#E88A93; --c-xref:#8FB3D9;
+  }
+
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body); line-height:1.5; -webkit-font-smoothing:antialiased; }
+  .wrap{ max-width:1120px; margin:0 auto; padding: 3.5rem 1.75rem 5rem; }
+
+  header{ margin-bottom:2rem; }
+  .eyebrow{ font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--c-pkg); margin:0 0 0.9rem; }
+  h1{ font-family:var(--font-display); font-weight:600; font-optical-sizing:auto; font-size:clamp(2.1rem, 4.2vw, 3.1rem); line-height:1.06; margin:0 0 1rem; text-wrap:balance; letter-spacing:-0.01em; }
+  .lede{ font-size:1.05rem; color:var(--ink-soft); max-width:70ch; margin:0 0 0.9rem; }
+  .lede strong{ color:var(--ink); font-weight:600; }
+  .fixlist{ margin-top:1.3rem; padding:1rem 1.2rem; background:var(--bg-raised); border:1px solid var(--rule); border-radius:9px; max-width:84ch; }
+  .fixlist div{ font-size:0.86rem; color:var(--ink-soft); display:flex; gap:0.6rem; padding:0.4rem 0; }
+  .fixlist div + div{ border-top:1px solid var(--rule-soft); }
+  .fixlist b{ color:var(--ink); flex:none; width:7.4rem; font-family:var(--font-mono); font-size:0.7rem; letter-spacing:0.02em; padding-top:0.15rem; }
+
+  .readkey{ display:flex; flex-wrap:wrap; gap:0.9rem; margin:1.6rem 0 0; }
+  .readkey-item{ flex:1 1 190px; background:var(--bg-raised); border:1px solid var(--rule); border-radius:9px; padding:0.7rem 0.85rem; }
+  .readkey-item .rk-type{ font-family:var(--font-mono); font-size:0.72rem; font-weight:600; letter-spacing:0.03em; margin-bottom:0.3rem; }
+  .readkey-item .rk-def{ font-size:0.79rem; color:var(--ink-soft); line-height:1.35; }
+  .rule-line{ margin:1rem 0 0; font-size:0.83rem; color:var(--ink-soft); background:var(--bg-raised); border:1px solid var(--rule); border-radius:9px; padding:0.7rem 1rem; max-width:84ch; }
+  .rule-line b{ color:var(--ink); }
+
+  /* tabs */
+  .tabs{ display:flex; gap:0.3rem; margin:2.2rem 0 0; border-bottom:1px solid var(--rule); flex-wrap:wrap; }
+  .tab-btn{ font-family:var(--font-mono); font-size:0.76rem; letter-spacing:0.02em; padding:0.65rem 1rem; background:none; border:none; border-bottom:2px solid transparent; color:var(--ink-faint); cursor:pointer; margin-bottom:-1px; }
+  .tab-btn:hover{ color:var(--ink-soft); }
+  .tab-btn.active{ color:var(--ink); border-bottom-color:var(--c-pkg); font-weight:600; }
+  .tab-panel{ display:none; }
+  .tab-panel.active{ display:block; }
+
+  .placeholder-panel{ margin-top:2.2rem; padding:2rem 2.2rem; border:1px dashed var(--rule); border-radius:12px; background:var(--bg-raised); }
+  .placeholder-panel .ph-eyebrow{ font-family:var(--font-mono); font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 0.5rem; }
+  .placeholder-panel h3{ font-family:var(--font-display); font-size:1.4rem; margin:0 0 0.7rem; }
+  .placeholder-panel > p{ color:var(--ink-soft); font-size:0.92rem; max-width:74ch; margin:0 0 1.3rem; }
+  .placeholder-lane{ font-size:0.85rem; color:var(--ink-soft); padding:0.7rem 0; border-top:1px solid var(--rule-soft); }
+  .placeholder-lane:first-of-type{ border-top:none; }
+  .placeholder-lane b{ display:block; color:var(--ink); font-family:var(--font-display); font-size:0.98rem; margin-bottom:0.2rem; }
+  .placeholder-note{ margin-top:1.3rem; padding:0.85rem 1rem; background:var(--cat-bg,var(--rule-soft)); border-radius:8px; font-size:0.82rem; color:var(--ink-soft); }
+
+  .lane{ margin-top:2.2rem; }
+  .lane-head{ display:flex; align-items:baseline; gap:0.9rem; margin-bottom:0.35rem; flex-wrap:wrap; }
+  .lane-num{ font-family:var(--font-mono); font-size:0.85rem; color:var(--ink-faint); }
+  .lane-title{ font-family:var(--font-display); font-weight:600; font-size:1.5rem; margin:0; }
+  .lane-thesis{ color:var(--ink-soft); font-size:0.95rem; margin:0.25rem 0 1.4rem; max-width:78ch; }
+
+  figure{ margin:0; }
+  .net-scroll{
+    overflow-x:auto; display:flex; justify-content:center;
+    width:100vw; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw);
+    padding:0.5rem 1.75rem 1rem;
+  }
+  .dg-stage{ position:relative; flex:none; }
+  .dg-grid{
+    position:relative; z-index:2; display:grid;
+    grid-auto-rows: minmax(20px, auto);
+    column-gap:18px; row-gap:22px; align-items:start;
+  }
+  .dg-overlay{ position:absolute; top:0; left:0; z-index:1; overflow:visible; }
+  .dg-overlay .dg-edge{ fill:none; stroke:var(--ink-soft); stroke-width:1.6; opacity:0.95; }
+  .dg-overlay .dg-edge-label{ font-family:var(--font-mono); font-size:9px; fill:var(--ink-soft); }
+  .dg-overlay .dg-edge-label-bg{ fill:var(--bg); }
+
+  .card{ position:relative; cursor:pointer; border-radius:8px; padding:0.58rem 1.35rem 0.64rem 0.65rem; border:1.5px solid var(--cat); border-left-width:4px; background:var(--cat-bg); }
+  .card:hover{ box-shadow:0 0 0 1px var(--cat) inset; }
+  .kicker{ font-family:var(--font-mono); font-size:0.54rem; letter-spacing:0.08em; color:var(--cat); font-weight:600; }
+  .title{ font-family:var(--font-display); font-weight:600; font-size:0.8rem; color:var(--ink); line-height:1.28; margin-top:0.1rem; }
+  .title .yr{ font-family:var(--font-mono); font-weight:500; font-size:0.82em; color:var(--ink-faint); }
+  .pkg-sub{ font-size:0.6rem; color:var(--ink-faint); font-style:italic; margin-top:0.22rem; line-height:1.3; }
+  .pkg-line{ font-size:0.66rem; color:var(--ink-soft); line-height:1.36; margin-top:0.32rem; }
+  .pkg-line b{ font-family:var(--font-mono); font-size:0.53rem; text-transform:uppercase; letter-spacing:0.03em; color:var(--cat); font-weight:600; display:block; margin-bottom:0.06rem; }
+  .desc{ font-size:0.68rem; color:var(--ink-soft); line-height:1.38; margin-top:0.3rem; }
+  .tag-shared{ display:inline-flex; align-items:center; gap:0.3rem; margin-top:0.4rem; font-family:var(--font-mono); font-size:0.52rem; color:var(--ink-soft); background:var(--rule-soft); border-radius:20px; padding:0.12rem 0.45rem; }
+
+  .card-group{ display:flex; flex-direction:column; gap:0.4rem; }
+  .card-group .group-label{ font-family:var(--font-mono); font-size:0.52rem; letter-spacing:0.08em; color:var(--cat); font-weight:600; margin-bottom:-0.05rem; }
+  .card-group .card{ cursor:pointer; }
+  .outgoing{ display:block; margin-top:0.4rem; font-family:var(--font-mono); font-size:0.56rem; line-height:1.45; color:var(--c-xref); background:var(--c-xref-bg); border:1px solid var(--c-xref); border-radius:6px; padding:0.28rem 0.55rem; opacity:0.9; }
+  .outgoing b{ color:var(--c-xref); }
+
+  .chevron{ position:absolute; top:0.55rem; right:0.55rem; font-family:var(--font-mono); font-size:0.6rem; color:var(--ink-faint); transition:transform 0.15s ease; }
+  .card.expanded .chevron{ transform:rotate(90deg); }
+  .details{ display:none; }
+  .card.expanded .details{ display:block; }
+
+  .callout{ margin-top:1.6rem; background:var(--bg-raised); border:1px solid var(--rule); border-radius:10px; padding:1.4rem 1.6rem; }
+  .callout h3{ font-family:var(--font-display); font-size:1.1rem; margin:0 0 0.7rem; font-weight:600; }
+  .callout p{ font-size:0.9rem; color:var(--ink-soft); margin:0 0 0.7rem; max-width:84ch; }
+  .callout p:last-child{ margin-bottom:0; }
+  .callout .methodrow{ display:flex; gap:0.6rem; font-family:var(--font-mono); font-size:0.78rem; padding:0.3rem 0; }
+  .callout .methodrow b{ flex:none; width:11rem; color:var(--c-pkg); font-weight:600; }
+  .callout .methodrow + .methodrow{ border-top:1px solid var(--rule-soft); }
+
+  .appendix{ margin-top:4rem; padding-top:2.5rem; border-top:1px solid var(--rule); }
+  .appendix h2{ font-family:var(--font-display); font-weight:600; font-size:1.5rem; margin:0 0 0.6rem; }
+  .appendix > p{ color:var(--ink-soft); max-width:76ch; margin:0 0 1.6rem; font-size:0.92rem; }
+  .xref-table{ width:100%; border-collapse:collapse; font-size:0.82rem; }
+  .xref-table tr{ border-top:1px solid var(--rule-soft); }
+  .xref-table tr:first-child{ border-top:none; }
+  .xref-table td{ padding:0.5rem 0.7rem 0.5rem 0; vertical-align:top; }
+  .xref-table td.who2{ width:14rem; font-weight:600; }
+  .xref-table td.id{ font-family:var(--font-mono); font-size:0.7rem; color:var(--ink-faint); width:6.5rem; }
+  .xref-table td.note{ color:var(--ink-soft); }
+
+  .footnote-section{ margin-top:3.5rem; padding-top:2.2rem; border-top:1px solid var(--rule); }
+  .footnote-section h2{ font-family:var(--font-display); font-weight:600; font-size:1.3rem; margin:0 0 1rem; }
+
+  footer{ margin-top:3.5rem; font-size:0.8rem; color:var(--ink-faint); }
+</style>
+
+<div class="wrap">
+
+  <header>
+    <h1>Chain of Discovery</h1>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="panel-1">01 — Nuclear Physics &amp; Radioactivity</button>
+    <button class="tab-btn" data-tab="panel-2">02 — Quantum Mechanics</button>
+    <button class="tab-btn" data-tab="panel-3">03 — Relativity</button>
+    <button class="tab-btn" data-tab="panel-4">04 — Modern Cosmology</button>
+  </div>
+
+  <div class="tab-panel active" id="panel-1">
+  <section class="lane">
+    <div class="lane-head"><span class="lane-num">01</span><h2 class="lane-title">Radioactivity → Nuclear Fission</h2></div>
+    <p class="lane-thesis">Ten facts of nature, in the order humans ran into them: the weapons-and-power spine from radioactivity through fission, plus the structural detour — nucleus, proton, neutron — that explains what's actually inside the atom being split.</p>
+
+    <figure>
+      <div class="net-scroll">
+        <div class="dg-stage" id="stage-1" style="width:920px;">
+          <svg class="dg-overlay" aria-hidden="true">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="var(--ink-faint)"/>
+              </marker>
+            </defs>
+          </svg>
+
+          <div class="dg-grid" style="grid-template-columns:repeat(4,1fr);">
+
+            <div id="n-becquerel" class="card" style="grid-column:1; grid-row:1; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Becquerel discovers radioactivity <span class="yr">(1896)</span></div>
+              <div class="details">
+                <div class="pkg-line"><b>Method</b>Leaves uranium salts on a photographic plate, sealed in a dark drawer.</div>
+                <div class="pkg-line"><b>Found</b>The plate fogs anyway — radiation with no light, no chemistry, no external energy source.</div>
+              </div>
+            </div>
+
+            <div id="n-curie" class="card" style="grid-column:2; grid-row:1; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">The Curies isolate polonium &amp; radium <span class="yr">(1898)</span></div>
+              <div class="details">
+                <div class="pkg-line"><b>Method</b>Measures the radioactivity of pitchblende ore with an electrometer, fraction by fraction.</div>
+                <div class="pkg-line"><b>Found</b>Two new elements — polonium &amp; radium. Marie coins the word "radioactivity."</div>
+              </div>
+            </div>
+
+            <div id="n-radioactivity" class="card" style="grid-column:1; grid-row:2; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">Radioactivity</div>
+              <div class="details">
+                <div class="desc">Certain elements spontaneously emit radiation, continuously — no external energy in, no known chemical trigger.</div>
+              </div>
+            </div>
+
+            <div id="n-alphabeta" class="card" style="grid-column:1; grid-row:3; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Rutherford classifies alpha &amp; beta radiation <span class="yr">(1899)</span></div>
+              <div class="details">
+                <div class="pkg-sub">studying the radiation Becquerel found three years earlier</div>
+                <div class="pkg-line"><b>Method</b>Passes uranium's radiation through a magnetic field and measures how far each component penetrates matter.</div>
+                <div class="pkg-line"><b>Found</b>Two distinct components: alpha rays, positively charged and stopped by a sheet of paper — later shown by Rutherford &amp; Royds (1909) to be helium nuclei, two protons and two neutrons; and beta rays, far more penetrating and oppositely charged — later shown to be ordinary high-speed electrons.</div>
+              </div>
+            </div>
+
+            <div id="n-gamma" class="card" style="grid-column:3; grid-row:3; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Villard discovers gamma radiation <span class="yr">(1900)</span></div>
+              <div class="details">
+                <div class="pkg-sub">studying radium, freshly isolated by the Curies</div>
+                <div class="pkg-line"><b>Method</b>Examines radium's radiation after the alpha and beta components have already been absorbed or deflected away.</div>
+                <div class="pkg-line"><b>Found</b>A third, far more penetrating type of radiation, completely undeflected by a magnetic field — later understood as high-energy electromagnetic radiation, the same family as X-rays but more energetic.</div>
+              </div>
+            </div>
+
+            <div id="n-decaylaw" class="card" style="grid-column:4; grid-row:3; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Rutherford &amp; Soddy discover the half-life <span class="yr">(1902)</span></div>
+              <div class="details">
+                <div class="pkg-line"><b>Method</b>Tracks how a radioactive sample's intensity changes, hour by hour.</div>
+                <div class="pkg-line"><b>Found</b>Decay always halves in the same fixed span — different for every element.</div>
+              </div>
+            </div>
+
+            <div id="n-alphaparticle" class="card" style="grid-column:1; grid-row:4; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">The Alpha Particle</div>
+              <div class="details">
+                <div class="desc">Two protons and two neutrons bound together — a helium nucleus, ejected whole from a decaying nucleus at high speed.</div>
+                <div class="pkg-line"><b>Anomaly</b>The particle is bound inside the nucleus by a force classically far too strong for it to escape — yet it escapes anyway, constantly, unpredictably, with no extra energy from outside.</div>
+              </div>
+              <div class="outgoing">↗ resolved in <b>02 — Quantum Mechanics</b>: Quantum Tunneling (Gamow, 1928)</div>
+            </div>
+
+            <div id="n-betaparticle" class="card" style="grid-column:2; grid-row:4; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">The Beta Particle</div>
+              <div class="details">
+                <div class="desc">An ordinary high-speed electron, ejected from the nucleus itself — not one of the atom's own orbiting electrons.</div>
+                <div class="pkg-line"><b>Anomaly</b>Measured beta energies come out lower than the decay's total energy budget allows, every time, as if some energy simply vanishes — a direct, measured violation of conservation of energy.</div>
+              </div>
+              <div class="outgoing">↗ resolved in <b>02 — Quantum Mechanics</b>: The Weak Interaction &amp; the Neutrino (Fermi, 1934)</div>
+            </div>
+
+            <div id="n-gammarays" class="card" style="grid-column:3; grid-row:4; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">Gamma Rays</div>
+              <div class="details">
+                <div class="desc">The most penetrating radiation of the three — carries no charge, unaffected by magnetic fields, and passes through matter that stops alpha and beta radiation completely.</div>
+                <div class="pkg-line"><b>Anomaly</b>Diffraction (Rutherford &amp; Andrade, 1914) proves it's a wave, like light. But it also scatters off electrons like a discrete particle carrying its own momentum — classically, it cannot be both.</div>
+              </div>
+              <div class="outgoing">↗ resolved in <b>02 — Quantum Mechanics</b>: Einstein's Photon (1905)</div>
+            </div>
+
+            <div id="n-halflife" class="card" style="grid-column:4; grid-row:4; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">Radioactive Half-Life</div>
+              <div class="details">
+                <div class="desc">Decay isn't steady moment to moment — a sample's activity always halves over one fixed span, unique to each element.</div>
+              </div>
+            </div>
+
+            <div id="n-rutherford1911" class="card" style="grid-column:1; grid-row:5; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Rutherford discovers the atomic nucleus <span class="yr">(1911)</span></div>
+              <div class="details">
+                <div class="pkg-sub">experiment run by Geiger &amp; Marsden</div>
+                <div class="pkg-line"><b>Method</b>Fires alpha particles at a sheet of gold foil only atoms thick.</div>
+                <div class="pkg-line"><b>Found</b>Nearly all pass straight through; a few bounce almost straight back — the atom's mass and charge sit in a tiny, dense core.</div>
+                <span class="tag-shared">⚙ bombardment paradigm</span>
+              </div>
+            </div>
+
+            <div id="n-nucleus" class="card" style="grid-column:1; grid-row:6; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">The Atomic Nucleus</div>
+              <div class="details">
+                <div class="desc">Almost all of an atom's mass, and all of its positive charge, sit in a core about 1/10,000th the atom's width.</div>
+                <div class="pkg-line"><b>Anomaly</b>Classically, an electron orbiting a nucleus like this must radiate energy continuously and spiral in within a microsecond. An atom built this way should not be able to exist.</div>
+              </div>
+              <div class="outgoing">↗ resolved in <b>02 — Quantum Mechanics</b>: Bohr's Quantized Orbitals (1913)</div>
+            </div>
+
+            <div id="n-thomson1913" class="card" style="grid-column:2; grid-row:5; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Thomson physically confirms isotopes exist <span class="yr">(1913)</span></div>
+              <div class="details">
+                <div class="pkg-sub">extends his own 1897 electron-discovery apparatus, now in the Quantum Mechanics tab — independent of Soddy's radiochemical route</div>
+                <div class="pkg-line"><b>Method</b>Fires ionized neon through a "positive-ray" apparatus, bending the beam with electric and magnetic fields.</div>
+                <div class="pkg-line"><b>Found</b>Two distinct traces, two different masses (20 and 22) — direct physical proof of isotopes, in an ordinary, non-radioactive element.</div>
+              </div>
+            </div>
+
+            <div id="n-soddy" class="card" style="grid-column:3; grid-row:5; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Soddy names the isotope <span class="yr">(1913)</span></div>
+              <div class="details">
+                <div class="pkg-line"><b>Method</b>Compares the atomic mass and chemistry of different decay products.</div>
+                <div class="pkg-line"><b>Found</b>Same element, different mass, identical chemistry — proposes calling them "isotopes," from decay-chain chemistry alone.</div>
+              </div>
+            </div>
+
+            <div id="n-dating" class="card-group" style="grid-column:4; grid-row:5; --cat:var(--c-app); --cat-bg:var(--c-app-bg);">
+              <div class="group-label">APPLICATIONS: DATING</div>
+
+              <div id="n-deeptime" class="card" style="--cat:var(--c-app); --cat-bg:var(--c-app-bg);">
+                <div class="kicker">APPLICATION</div>
+                <span class="chevron">▸</span>
+                <div class="title">Deep Time <span class="yr">(1907→)</span></div>
+                <div class="details">
+                  <div class="pkg-sub">Boltwood (1907), refined by Holmes (1911) — directly contradicts Lord Kelvin's 1897 estimate of ~20–100 million years, based on cooling rates alone</div>
+                  <div class="pkg-line"><b>Use</b>Uranium-lead ratios in ancient rock, read as a clock — reveals the Earth is over a billion years old, long enough for both slow geology and Darwinian evolution to actually work.</div>
+                </div>
+              </div>
+
+              <div id="n-radiocarbon" class="card" style="--cat:var(--c-app); --cat-bg:var(--c-app-bg);">
+                <div class="kicker">APPLICATION</div>
+                <span class="chevron">▸</span>
+                <div class="title">Radiocarbon Dating <span class="yr">(1949)</span></div>
+                <div class="details">
+                  <div class="pkg-sub">Willard Libby</div>
+                  <div class="pkg-line"><b>Use</b>Measures leftover carbon-14 to read off a calendar date, to roughly 50,000 years back.</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="n-rutherford1919" class="card" style="grid-column:1; grid-row:7; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Rutherford identifies the proton <span class="yr">(1917–19)</span></div>
+              <div class="details">
+                <div class="pkg-sub">the same nucleus, a second look</div>
+                <div class="pkg-line"><b>Method</b>Fires alpha particles at nitrogen gas, and detects unexpectedly long-range particles coming out.</div>
+                <div class="pkg-line"><b>Found</b>The ejected particles are hydrogen nuclei — a positively charged constituent common to every nucleus. Names it "proton" in 1920.</div>
+                <span class="tag-shared">⚙ bombardment paradigm</span>
+              </div>
+            </div>
+
+            <div id="n-joliotcurie" class="card" style="grid-column:2; grid-row:9; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Joliot-Curie creates artificial radioactivity <span class="yr">(1934)</span></div>
+              <div class="details">
+                <div class="pkg-line"><b>Method</b>Fires alpha particles at aluminum foil.</div>
+                <div class="pkg-line"><b>Found</b>The aluminum becomes radioactive itself, and stays that way after the source is removed — radioactivity can be manufactured.</div>
+                <span class="tag-shared">⚙ bombardment paradigm</span>
+              </div>
+            </div>
+
+            <div id="n-isotopes" class="card" style="grid-column:3; grid-row:6; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">Isotopes</div>
+              <div class="details">
+                <div class="desc">Atoms of the same element can carry different masses — extra neutrons — without changing how it behaves chemically.</div>
+              </div>
+            </div>
+
+            <div id="n-artificialradioactivity" class="card" style="grid-column:2; grid-row:10; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">Artificial Radioactivity</div>
+              <div class="details">
+                <div class="desc">Elements that aren't naturally radioactive can be made so by bombarding them with particles — meaning useful radioactive isotopes no longer require scarce, expensive natural radium.</div>
+              </div>
+            </div>
+
+            <div id="n-proton" class="card" style="grid-column:1; grid-row:8; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">The Proton</div>
+              <div class="details">
+                <div class="desc">A positively charged particle inside every nucleus — but proton count alone can't explain most atoms' actual mass, a mismatch pointing to something else hiding in there too.</div>
+              </div>
+            </div>
+
+            <div id="n-aston" class="card" style="grid-column:3; grid-row:7; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Aston precisely measures isotope mass <span class="yr">(1919)</span></div>
+              <div class="details">
+                <div class="pkg-sub">Thomson's student, with a purpose-built mass spectrograph</div>
+                <div class="pkg-line"><b>Method</b>Precisely measures the mass of nearly every known element's isotopes.</div>
+                <div class="pkg-line"><b>Found</b>Isotopy is universal, not just a radioactive quirk — and atomic masses cluster near whole numbers except for a small, consistent shortfall.</div>
+              </div>
+            </div>
+
+            <div id="n-chadwick" class="card" style="grid-column:1; grid-row:9; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Chadwick discovers the neutron <span class="yr">(1932)</span></div>
+              <div class="details">
+                <div class="pkg-line"><b>Method</b>Fires alpha particles at beryllium, then measures what the resulting radiation knocks out of paraffin wax.</div>
+                <div class="pkg-line"><b>Found</b>An uncharged particle, about as heavy as the proton — the mass mismatch resolved.</div>
+                <span class="tag-shared">⚙ bombardment paradigm</span>
+              </div>
+            </div>
+
+            <div id="n-nucmed" class="card" style="grid-column:2; grid-row:11; --cat:var(--c-app); --cat-bg:var(--c-app-bg);">
+              <div class="kicker">APPLICATION</div>
+              <span class="chevron">▸</span>
+              <div class="title">Nuclear Medicine <span class="yr">(1936→)</span></div>
+              <div class="details">
+                <div class="pkg-sub">John Lawrence (leukemia, P-32, 1936); Seidlin (thyroid cancer, I-131, 1946)</div>
+                <div class="pkg-line"><b>Use</b>Radioactive tracers and beams, used to image the body and to target and destroy cancer cells — almost none of it uses natural radium, since artificial radioactivity makes isotopes to order.</div>
+              </div>
+            </div>
+
+            <div id="n-neutron" class="card" style="grid-column:1; grid-row:10; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">The Neutron</div>
+              <div class="details">
+                <div class="desc">A chargeless particle in the nucleus alongside the proton — stable there, but decaying in about 15 minutes on its own.</div>
+              </div>
+            </div>
+
+            <div id="n-fermi34" class="card" style="grid-column:1; grid-row:11; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Fermi wrongly claims new "transuranic" elements <span class="yr">(1934)</span></div>
+              <div class="details">
+                <div class="pkg-sub">extends Joliot-Curie's method with a better probe</div>
+                <div class="pkg-line"><b>Method</b>Systematically fires neutrons — uncharged, unrepelled by the nucleus — at nearly every element, including uranium.</div>
+                <div class="pkg-line"><b>Found</b>Uranium yields puzzling new activity. Fermi's team tentatively — and wrongly — reports "transuranic" elements beyond uranium.</div>
+                <span class="tag-shared">⚙ bombardment paradigm</span>
+              </div>
+            </div>
+
+            <div id="n-bindingenergy" class="card" style="grid-column:4; grid-row:8; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">Nuclear Binding Energy &amp; Mass Defect</div>
+              <div class="details">
+                <div class="desc">The mass "missing" from a nucleus, versus its separate parts, isn't lost — it's the energy holding the nucleus together, at E = mc².</div>
+                <div class="pkg-line"><b>Anomaly</b>Aston's mass spectrograph shows an assembled nucleus weighs less than the sum of its separate protons and neutrons — a missing-mass problem no classical mechanics can explain on its own.</div>
+              </div>
+              <div class="outgoing">↗ resolved in <b>03 — Relativity</b>: Einstein's Mass–Energy Equivalence, E = mc²</div>
+            </div>
+
+            <div id="n-seaborg" class="card" style="grid-column:1; grid-row:12; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">McMillan &amp; Seaborg create plutonium <span class="yr">(1940–41)</span></div>
+              <div class="details">
+                <div class="pkg-sub">Berkeley — resolves, for real, what Fermi got wrong in 1934</div>
+                <div class="pkg-line"><b>Method</b>Bombards uranium with neutrons and deuterons in a cyclotron, then chemically isolates what forms.</div>
+                <div class="pkg-line"><b>Found</b>Genuine new elements beyond uranium — neptunium, then plutonium — heavier, and itself fissile.</div>
+              </div>
+            </div>
+
+            <div id="n-hahn" class="card" style="grid-column:2; grid-row:12; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Hahn &amp; Strassmann find unexplained barium <span class="yr">(1938)</span></div>
+              <div class="details">
+                <div class="pkg-sub">continuing four years of joint work with Meitner, forced to flee Germany in July 1938</div>
+                <div class="pkg-line"><b>Method</b>Fires neutrons at uranium, then chemically analyzes what's left behind — the same puzzle Fermi's group had flagged.</div>
+                <div class="pkg-line"><b>Found</b>Barium turns up — a much lighter element they can't explain. Hahn writes to Meitner, unsure what he's looking at.</div>
+                <span class="tag-shared">⚙ bombardment paradigm</span>
+              </div>
+            </div>
+
+            <div id="n-plutonium" class="card" style="grid-column:1; grid-row:13; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">Plutonium</div>
+              <div class="details">
+                <div class="desc">A new, human-made element that fissions like uranium-235 — and, unlike uranium, can be bred inside an ordinary reactor from common uranium-238.</div>
+              </div>
+            </div>
+
+            <div id="n-meitner" class="card" style="grid-column:2; grid-row:13; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Meitner &amp; Frisch explain &amp; name nuclear fission <span class="yr">(1939)</span></div>
+              <div class="details">
+                <div class="pkg-line"><b>Method</b>Applies the already-known mass/binding-energy relationship to Hahn &amp; Strassmann's measured masses; within days, Frisch confirms it experimentally with an ionization chamber.</div>
+                <div class="pkg-line"><b>Found</b>The uranium nucleus has split. The fragments are more tightly bound than uranium was — the difference is released energy (~200 MeV), matching E = mc². Frisch names the process "fission."</div>
+              </div>
+            </div>
+
+            <div id="n-fission" class="card" style="grid-column:2; grid-row:14; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">Nuclear Fission</div>
+              <div class="details">
+                <div class="desc">Struck by a neutron, a heavy nucleus can split into two lighter ones, releasing about 200 MeV — far more energy than any chemical reaction.</div>
+              </div>
+            </div>
+
+            <div id="n-neutronmult" class="card" style="grid-column:2; grid-row:15; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Szilard, Fermi, Anderson &amp; Zinn confirm a chain reaction is possible <span class="yr">(1939)</span></div>
+              <div class="details">
+                <div class="pkg-sub">Columbia — Joliot, von Halban &amp; Kowarski's Paris team publish equivalent results the same month, amid a failed attempt by Szilard to keep the finding secret</div>
+                <div class="pkg-line"><b>Method</b>Bombards uranium with neutrons and counts how many neutrons come back out per fission.</div>
+                <div class="pkg-line"><b>Found</b>More than one neutron is released per split (~2) — enough, in principle, to trigger further fissions.</div>
+              </div>
+            </div>
+
+            <div id="n-fermi42" class="card" style="grid-column:2; grid-row:16; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Fermi achieves the first chain reaction <span class="yr">(1942)</span></div>
+              <div class="details">
+                <div class="pkg-sub">Chicago Pile-1 — the same Columbia group, three years on</div>
+                <div class="pkg-line"><b>Method</b>Stacks graphite blocks and uranium into a pile, controlled by retractable rods.</div>
+                <div class="pkg-line"><b>Found</b>The first self-sustaining, controlled chain reaction — under the stands of a Chicago squash court.</div>
+              </div>
+            </div>
+
+            <div id="n-hanford" class="card" style="grid-column:1; grid-row:17; --cat:var(--c-app); --cat-bg:var(--c-app-bg);">
+              <div class="kicker">APPLICATION</div>
+              <span class="chevron">▸</span>
+              <div class="title">Hanford B-Reactor breeds plutonium <span class="yr">(1944)</span></div>
+              <div class="details">
+                <div class="pkg-sub">scales Fermi's chain-reaction principle from a proof-of-concept pile to industrial production</div>
+                <div class="pkg-line"><b>Use</b>Neutron capture on uranium-238, at reactor scale, manufactures plutonium-239 in bulk — the actual bomb fuel, not the trace quantities Seaborg first isolated in a cyclotron.</div>
+              </div>
+            </div>
+
+            <div id="n-oakridge" class="card" style="grid-column:3; grid-row:17; --cat:var(--c-app); --cat-bg:var(--c-app-bg);">
+              <div class="kicker">APPLICATION</div>
+              <span class="chevron">▸</span>
+              <div class="title">Oak Ridge separates U-235 by calutron <span class="yr">(1943–45)</span></div>
+              <div class="details">
+                <div class="pkg-sub">Ernest Lawrence's calutrons — industrial-scale mass spectrometers, extending Aston's own 1919 separation principle from a lab instrument to a production line</div>
+                <div class="pkg-line"><b>Use</b>Electromagnetically separates the rare, fissile U-235 (0.7% of natural uranium) from the inert U-238 majority — the other route to bomb-grade material, sidestepping breeding entirely. Fuels Hiroshima's Little Boy; Nagasaki's Fat Man used Hanford's plutonium instead.</div>
+              </div>
+            </div>
+
+            <div id="n-applications1" class="card-group" style="grid-column:2; grid-row:18; --cat:var(--c-app); --cat-bg:var(--c-app-bg);">
+              <div class="group-label">APPLICATIONS OF THE CHAIN REACTION</div>
+
+              <div id="n-manhattan" class="card" style="--cat:var(--c-app); --cat-bg:var(--c-app-bg);">
+                <div class="kicker">APPLICATION</div>
+                <span class="chevron">▸</span>
+                <div class="title">Manhattan Project <span class="yr">(1945)</span></div>
+                <div class="details">
+                  <div class="pkg-sub">military direction: Leslie Groves — scientific direction at Los Alamos: J.R. Oppenheimer</div>
+                  <div class="pkg-line"><b>Use</b>Trinity and the Nagasaki bomb run on plutonium, bred in reactors descended from Fermi's pile. Hiroshima's bomb used separately enriched uranium-235 instead — a different fuel, a different path.</div>
+                </div>
+              </div>
+
+              <div id="n-nucpower" class="card" style="--cat:var(--c-app); --cat-bg:var(--c-app-bg);">
+                <div class="kicker">APPLICATION</div>
+                <span class="chevron">▸</span>
+                <div class="title">Nuclear Power <span class="yr">(1951)</span></div>
+                <div class="details">
+                  <div class="pkg-sub">Argonne National Lab, Idaho</div>
+                  <div class="pkg-line"><b>Use</b>The same controlled reaction, scaled up to generate electricity — first at EBR-I.</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <figcaption>Thomson's electron and Eddington's stellar fusion now live in the Quantum Mechanics and Cosmology tabs. Alpha, beta, and gamma radiation have their own studies and phenomenon cards now, each carrying its own anomaly (alpha's impossible escape, beta's missing energy, gamma's wave/particle contradiction) into Section 02 — and Rutherford's nucleus discovery correctly depends on the Alpha Particle, not on Radioactivity directly, since alpha particles were the actual probe. Rutherford's 1899 alpha/beta classification, Villard's 1900 gamma discovery, and Rutherford & Soddy's 1902 half-life study all sit one row directly under Radioactivity itself — three parallel investigations of the same phenomenon, not chained off Becquerel's or Curie's individual studies — with the phenomena they reveal (Alpha, Beta, Gamma, Half-Life) lined up on the row beneath. Soddy and Thomson, who independently confirmed isotopes the same year, are grouped together rather than placed three columns apart. Nuclear Medicine now depends on Artificial Radioactivity, and Deep Time/Radiocarbon Dating on Half-Life — both corrected from an earlier draft that sourced them from Radioactivity generally. Mutation Breeding and Radiation Safety are gone for good: their real origin (Muller's 1927 work) used X-rays, a phenomenon this diagram doesn't cover.</figcaption>
+    </figure>
+
+    <div class="callout">
+      <h3>Two methods, side by side</h3>
+      <p><b>Lane A — the bombardment track:</b> same paradigm, six times, forty years, three different probes.</p>
+      <div class="methodrow"><b>Rutherford, 1911</b>alpha particles → gold foil</div>
+      <div class="methodrow"><b>Rutherford, 1917–19</b>alpha particles → nitrogen</div>
+      <div class="methodrow"><b>Chadwick, 1932</b>alpha particles → beryllium</div>
+      <div class="methodrow"><b>Joliot-Curie, 1934</b>alpha particles → aluminum</div>
+      <div class="methodrow"><b>Fermi, 1934</b>neutrons → nearly everything, including uranium</div>
+      <div class="methodrow"><b>Hahn &amp; Strassmann, 1938</b>neutrons → uranium, again, more carefully</div>
+      <p>It's Fermi's 1934 survey — not Hahn &amp; Strassmann — that first establishes the neutron as the probe of choice, extending Joliot-Curie's alpha-particle method to a particle that isn't repelled by the nucleus's charge. Hahn &amp; Strassmann's 1938 experiment returns to exactly that method, aimed at sorting out exactly what Fermi's group hadn't been able to explain. And it's the same Rutherford, the same paradigm, that finds both the nucleus and the proton — eight years and one new target apart.</p>
+
+      <p style="margin-top:1.3rem;"><b>Lane B — the weighing &amp; decay-tracking track:</b> no projectile — reading a sample's own activity, or its own mass, instead of smashing it with something else.</p>
+      <div class="methodrow"><b>Becquerel, 1896</b>uranium salts → photographic plate, in the dark</div>
+      <div class="methodrow"><b>Curie, 1898</b>electrometer, reading pitchblende's own activity</div>
+      <div class="methodrow"><b>Rutherford &amp; Soddy, 1902</b>a sample's own intensity, tracked hour by hour</div>
+      <div class="methodrow"><b>Soddy, 1913</b>mass &amp; chemistry compared across decay products</div>
+      <div class="methodrow"><b>Thomson, 1913</b>positive-ray mass spectrometry</div>
+      <div class="methodrow"><b>Aston, 1919</b>mass spectrograph, weighing isotopes directly</div>
+      <p>Rutherford sits in both lanes — the bombardment paradigm he founds in 1911 is a different method from the decay-law tracking he co-discovers with Soddy in 1902. This is the same Lane A / Lane B split the blueprint uses to organize the whole section, playing out inside one tab.</p>
+    </div>
+  </section>
+
+  <section class="appendix">
+    <h2>Appendix — mapping back to the existing folio</h2>
+    <p>The diagram above doesn't reference this at all, by design. Kept separately for whoever eventually edits <code>quantum-nuclear-relativity.json</code>. Two rows below — Boltwood/Holmes and Muller's own mutation chain — describe scaffolding cut in Draft 18 and not rebuilt; their downstream applications (Deep Time, Radiocarbon Dating, Nuclear Medicine, Mutation Breeding, Radiation Safety) are drawn in the diagram again as of Draft 22, in two grouped application cards.</p>
+    <table class="xref-table">
+      <tr><td class="who2">Henri Becquerel</td><td class="id">— new —</td><td class="note">No existing entry. Currently the folio's earliest radioactivity content is Curie (fg6).</td></tr>
+      <tr><td class="who2">Rutherford → Alpha &amp; Beta Radiation</td><td class="id">— new —</td><td class="note">No existing entry. The folio uses "alpha particles" as a bare tool in several method descriptions (bombardment studies) without ever establishing what they are or when they were characterized.</td></tr>
+      <tr><td class="who2">Paul Villard → Gamma Radiation</td><td class="id">— new —</td><td class="note">No existing entry, and no mention anywhere in the folio — the third, most-penetrating type of radiation is currently absent from the folio entirely.</td></tr>
+      <tr><td class="who2">Marie &amp; Pierre Curie</td><td class="id">fg6</td><td class="note">Existing entry credits Marie only — Pierre's joint role in the 1898 isolation work is real.</td></tr>
+      <tr><td class="who2">Rutherford &amp; Soddy → Half-Life</td><td class="id">ef4</td><td class="note">Entry exists (as an effect) but isn't currently attributed to anyone by name.</td></tr>
+      <tr><td class="who2">Frederick Soddy</td><td class="id">— new —</td><td class="note">No existing entry, and per this draft, not the whole isotopes story on his own — see Thomson and Aston below.</td></tr>
+      <tr><td class="who2">Boltwood &amp; Holmes → Deep Time</td><td class="id">— new —</td><td class="note">Cut as a full study/phenomenon chain in Draft 18 (was its own column); back in Draft 22 as a single "Deep Time" application card, grouped with Radiocarbon Dating rather than given its own column. No existing folio entry for Boltwood or Holmes by name.</td></tr>
+      <tr><td class="who2">Muller → Radiation Mutagenesis → Mutation Breeding / Radiation Safety</td><td class="id">— new —</td><td class="note">Cut for good in Draft 25. Muller's actual 1927 apparatus was an X-ray tube — X-rays aren't radioactivity (different mechanism, electron-shell vs. nuclear), and aren't otherwise represented in this diagram, so these two applications never had a true causal parent here. No existing folio entry for Muller either way.</td></tr>
+      <tr><td class="who2">J.J. Thomson → isotopes (1913)</td><td class="id">— new —</td><td class="note">No existing entry. His 1897 electron discovery — the direct predecessor of this same apparatus, extended sixteen years later — now lives in the Quantum Mechanics tab, not this one.</td></tr>
+      <tr><td class="who2">Francis Aston</td><td class="id">— new —</td><td class="note">No existing entry. His work is also the real source of the folio's ef5 ("Nuclear Binding Energy &amp; Mass Defect") — see below.</td></tr>
+      <tr><td class="who2">Rutherford (1911, incl. Geiger &amp; Marsden) → Nucleus</td><td class="id">st4 / fg7</td><td class="note">Entry exists for Rutherford; Geiger and Marsden — who actually ran the experiment — aren't credited anywhere.</td></tr>
+      <tr><td class="who2">Rutherford (1917–19) → Proton</td><td class="id">— new —</td><td class="note">A second, entirely separate Rutherford contribution the folio doesn't distinguish from 1911 — arguably as important, since it's the direct motivation for Chadwick's search.</td></tr>
+      <tr><td class="who2">James Chadwick → Neutron</td><td class="id">st7 / fg12</td><td class="note">Existing.</td></tr>
+      <tr><td class="who2">Irène &amp; Frédéric Joliot-Curie → Artificial Radioactivity</td><td class="id">— new —</td><td class="note">No existing entry for the study or the phenomenon. Their 1935 Nobel Prize is entirely absent from the folio.</td></tr>
+      <tr><td class="who2">Fermi's 1934 neutron survey</td><td class="id">— new —</td><td class="note">Distinct from fg10 (Fermi, credited for 1942 Chicago Pile-1 only). The folio has no entry for his earlier, mistaken "transuranic" work — arguably the more historically pivotal of the two.</td></tr>
+      <tr><td class="who2">Hahn &amp; Strassmann</td><td class="id">st8</td><td class="note">Existing — the folio's entry already reads as "reveals fission" outright. More accurate as an unexplained anomaly that only became "fission" once Meitner interpreted it (next row).</td></tr>
+      <tr><td class="who2">McMillan &amp; Seaborg → Plutonium</td><td class="id">— new —</td><td class="note">No existing entry for the discoverers or the element. Given two of three 1945 devices ran on it, a significant gap.</td></tr>
+      <tr><td class="who2">Meitner &amp; Frisch</td><td class="id">fg11</td><td class="note">Meitner has an entry; Frisch — her actual co-author, the one who ran the confirming experiment, and the one who coined "fission" — doesn't. The folio's existing ef5 is the broader, earlier (1920s, Aston) concept their calculation leaned on — not itself part of this lane.</td></tr>
+      <tr><td class="who2">Szilard, Fermi, Anderson &amp; Zinn</td><td class="id">— new —</td><td class="note">No existing entry. This is the direct prerequisite for Chicago Pile-1 — arguably a more load-bearing gap than Meitner's missing co-author. Joliot, Halban &amp; Kowarski (the independent, near-simultaneous Paris team) are also absent.</td></tr>
+      <tr><td class="who2">Fermi / Chicago Pile-1</td><td class="id">fg10</td><td class="note">Entry exists for Fermi; Chicago Pile-1 as the specific landmark event has no study entry of its own.</td></tr>
+      <tr><td class="who2">Radiocarbon Dating</td><td class="id">me5</td><td class="note">Cut in Draft 18, back in Draft 22 grouped with Deep Time. Folio entry exists but filed as <code>method</code> and uncredited. Recommend reclassifying to <code>application</code> and naming Libby.</td></tr>
+      <tr><td class="who2">Nuclear Medicine</td><td class="id">ap5</td><td class="note">Cut in Draft 18, back in Draft 22 grouped with Mutation Breeding and Radiation Safety. Folio entry exists, correctly categorised as application — but dated too late; consider correcting to Lawrence (1936) or Seidlin (1946) rather than implying a 1950s origin.</td></tr>
+      <tr><td class="who2">Nuclear Power</td><td class="id">ap1</td><td class="note">Existing.</td></tr>
+      <tr><td class="who2">Manhattan Project</td><td class="id">db7</td><td class="note">Existing (as a debate entry), but currently doesn't distinguish Groves (overall project) from Oppenheimer (Los Alamos only), and doesn't distinguish the uranium and plutonium weapon paths.</td></tr>
+    </table>
+  </section>
+  </div>
+
+  <div class="tab-panel" id="panel-2">
+  <section class="lane">
+    <div class="lane-head"><span class="lane-num">02</span><h2 class="lane-title">Heat &amp; Light → Modern Quantum Mechanics</h2></div>
+    <p class="lane-thesis">Nine facts of nature, across two independent tracks — one starting from heat, one from light and vacuum tubes — that collide twice: first at Bohr's atom in 1913, forced together with a dead end already sent over from Section 01, then for real at the 1925–27 merge that finally explains why quantization works at all. What's left over pays off the two debts Section 01 couldn't settle on its own.</p>
+
+    <figure>
+      <div class="net-scroll">
+        <div class="dg-stage" id="stage-2" style="width:660px;">
+          <svg class="dg-overlay" aria-hidden="true"></svg>
+
+          <div class="dg-grid" style="grid-template-columns:repeat(3,1fr);">
+
+            <div id="n-thomson1897" class="card" style="grid-column:1; grid-row:1; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Thomson discovers the electron <span class="yr">(1897)</span></div>
+              <div class="details">
+                <div class="pkg-sub">the tools: pumping air out of glass tubes, shooting high-voltage electricity through the vacuum — not radioactive rocks smashing atoms</div>
+                <div class="pkg-line"><b>Method</b>Deflects the glowing "cathode rays" inside the vacuum tube with electric and magnetic fields, measuring their charge-to-mass ratio.</div>
+                <div class="pkg-line"><b>Found</b>The rays aren't light — they're a stream of incredibly tiny, negatively charged particles, far lighter than any atom.</div>
+              </div>
+            </div>
+
+            <div id="n-fraunhofer" class="card" style="grid-column:2; grid-row:1; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Fraunhofer &amp; Kirchhoff map spectral lines <span class="yr">(1814–1859)</span></div>
+              <div class="details">
+                <div class="pkg-line"><b>Method</b>Passes sunlight, and light from heated gases, through a prism-based spectroscope.</div>
+                <div class="pkg-line"><b>Found</b>Instead of a smooth rainbow, every element absorbs and emits light only at its own sharp, specific wavelengths — a "barcode" unique to each element.</div>
+              </div>
+            </div>
+
+            <div id="n-planck" class="card" style="grid-column:3; grid-row:1; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Planck tackles blackbody radiation <span class="yr">(1900)</span></div>
+              <div class="details">
+                <div class="pkg-line"><b>Method</b>Tries to fit the measured intensity curve of radiation from a heated, sealed oven (a "blackbody") at different temperatures.</div>
+                <div class="pkg-line"><b>Found</b>Classical theory predicts intensity diverging to infinity in the ultraviolet ("the ultraviolet catastrophe") — it doesn't happen. The real curve only fits if energy is absorbed and emitted in discrete packets, not continuously.</div>
+              </div>
+            </div>
+
+            <div id="n-electron" class="card" style="grid-column:1; grid-row:2; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">The Electron</div>
+              <div class="details">
+                <div class="desc">A negatively charged particle, far lighter than any atom, present in every element — the first subatomic particle ever found.</div>
+              </div>
+            </div>
+
+            <div id="n-emissionspectra" class="card" style="grid-column:2; grid-row:2; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">Atomic Emission Spectra</div>
+              <div class="details">
+                <div class="desc">Every element absorbs and emits light at only a fixed, discrete set of wavelengths — a pattern no classical model of the atom can explain.</div>
+              </div>
+            </div>
+
+            <div id="n-quantum" class="card" style="grid-column:3; grid-row:2; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">The Quantum (Energy Packets)</div>
+              <div class="details">
+                <div class="desc">Energy isn't continuous — it comes in discrete packets, sized by frequency (E = hf), whether or not anything is there to absorb or emit them.</div>
+              </div>
+            </div>
+
+            <div id="n-bohr" class="card" style="grid-column:1; grid-row:3; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Bohr proposes quantized electron orbits <span class="yr">(1913)</span></div>
+              <div class="details">
+                <div class="pkg-sub">the merge of three separate threads: the electron itself, Planck's quantum, and the spectral lines a real atom has to reproduce</div>
+                <div class="pkg-line"><b>Method</b>Applies Planck's quantum idea to Rutherford's nuclear model, sized so its predictions reproduce hydrogen's own observed spectral lines.</div>
+                <div class="pkg-line"><b>Found</b>Electrons occupy only fixed, quantized orbits, and don't radiate while sitting in one — they emit a single photon only when jumping down to a lower orbit.</div>
+              </div>
+              <div class="outgoing">⇠ resolves <b>Section 01</b>: The Atomic Nucleus — the planetary-collapse anomaly</div>
+            </div>
+
+            <div id="n-einstein" class="card" style="grid-column:2; grid-row:3; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Einstein explains the photoelectric effect <span class="yr">(1905)</span></div>
+              <div class="details">
+                <div class="pkg-line"><b>Method</b>Shines light of varying frequency and intensity on a metal plate, measures the energy of the electrons it knocks loose.</div>
+                <div class="pkg-line"><b>Found</b>Only the light's frequency — never its intensity — determines whether electrons come off at all, or how energetically. Light itself must be quantized packets, not only a continuous wave.</div>
+              </div>
+              <div class="outgoing">⇠ resolves <b>Section 01</b>: Gamma Rays — the wave/particle problem</div>
+            </div>
+
+            <div id="n-orbitals" class="card" style="grid-column:1; grid-row:4; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">Quantized Electron Orbitals</div>
+              <div class="details">
+                <div class="desc">Electrons occupy only fixed, discrete energy levels around the nucleus — stable at each level, changing only in fixed quantum jumps.</div>
+              </div>
+            </div>
+
+            <div id="n-photon" class="card" style="grid-column:2; grid-row:4; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">The Photon</div>
+              <div class="details">
+                <div class="desc">Light behaves as discrete packets of energy, not only as a continuous wave — the first proof Planck's quantum idea is a real property of nature, not just a mathematical trick.</div>
+              </div>
+            </div>
+
+            <div id="n-debroglie" class="card" style="grid-column:2; grid-row:5; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">de Broglie proposes matter waves <span class="yr">(1924)</span></div>
+              <div class="details">
+                <div class="pkg-line"><b>Method</b>Extends Einstein's wave–particle duality of light to matter, by pure mathematical symmetry.</div>
+                <div class="pkg-line"><b>Found</b>If light — a wave — behaves as a particle, particles like electrons should behave as waves too, each with its own wavelength (λ = h/p).</div>
+              </div>
+            </div>
+
+            <div id="n-matterwaves" class="card" style="grid-column:2; grid-row:6; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">Wave–Particle Duality of Matter</div>
+              <div class="details">
+                <div class="desc">Every particle of matter has an associated wavelength — matter, like light, behaves as both particle and wave depending on how it's measured.</div>
+              </div>
+            </div>
+
+            <div id="n-heisenberg" class="card" style="grid-column:1; grid-row:5; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Heisenberg, Born &amp; Jordan formulate Matrix Mechanics <span class="yr">(1925)</span></div>
+              <div class="details">
+                <div class="pkg-sub">eliminates Bohr's literal orbits, keeping only what's actually observable — spectral line frequencies and intensities</div>
+                <div class="pkg-line"><b>Method</b>Represents each observable quantity as an infinite array of numbers (a matrix), multiplied according to new, non-commuting rules.</div>
+                <div class="pkg-line"><b>Found</b>The math correctly reproduces atomic spectra without ever describing where an electron literally is — position and momentum stop behaving like ordinary numbers.</div>
+              </div>
+            </div>
+
+            <div id="n-schrodinger" class="card" style="grid-column:2; grid-row:7; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Schrödinger formulates Wave Mechanics <span class="yr">(1926)</span></div>
+              <div class="details">
+                <div class="pkg-sub">built directly on de Broglie's matter-wave hypothesis, competing independently with Heisenberg's approach</div>
+                <div class="pkg-line"><b>Method</b>Writes a wave equation for the electron's own de Broglie wave, instead of Heisenberg's abstract matrices.</div>
+                <div class="pkg-line"><b>Found</b>Solving the equation for hydrogen reproduces Bohr's energy levels exactly — and later that year, proves the wave and matrix approaches are mathematically identical.</div>
+              </div>
+            </div>
+
+            <div id="n-modernqm" class="card" style="grid-column:1; grid-row:8; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Dirac unifies matrix &amp; wave mechanics <span class="yr">(1926–30)</span></div>
+              <div class="details">
+                <div class="pkg-sub">transformation theory, with Jordan — codified in Dirac's 1930 <i>Principles of Quantum Mechanics</i></div>
+                <div class="pkg-line"><b>Method</b>Builds an abstract, representation-independent formalism showing Heisenberg's matrices and Schrödinger's wavefunctions are the same theory, viewed two ways.</div>
+                <div class="pkg-line"><b>Found</b>A single framework — quantum mechanics proper — from which both pictures follow as special cases. Position and momentum can't both be known exactly at once (Heisenberg's Uncertainty Principle).</div>
+              </div>
+            </div>
+
+            <div id="n-gamow" class="card" style="grid-column:1; grid-row:9; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Gamow explains alpha decay via quantum tunneling <span class="yr">(1928)</span></div>
+              <div class="details">
+                <div class="pkg-line"><b>Method</b>Applies Schrödinger's wave probability math to an alpha particle trapped behind the nucleus's electrostatic barrier.</div>
+                <div class="pkg-line"><b>Found</b>The particle's own probability wave never drops to exactly zero inside the barrier — there's a real, calculable chance of finding it already on the other side.</div>
+              </div>
+              <div class="outgoing">⇠ resolves <b>Section 01</b>: The Alpha Particle — how it escapes the nucleus</div>
+            </div>
+
+            <div id="n-fermibeta" class="card" style="grid-column:2; grid-row:9; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Fermi explains beta decay <span class="yr">(1934)</span></div>
+              <div class="details">
+                <div class="pkg-sub">builds directly on Pauli's 1930 hypothetical particle, proposed to keep beta decay's energy books balanced</div>
+                <div class="pkg-line"><b>Method</b>Builds a field theory of a new, weak nuclear force, with Pauli's hypothetical particle written directly into the mathematics.</div>
+                <div class="pkg-line"><b>Found</b>The first working theory of the weak interaction — and proof the missing energy is really carried off by an almost-undetectable particle: the neutrino.</div>
+              </div>
+              <div class="outgoing">⇠ resolves <b>Section 01</b>: The Beta Particle — its missing energy</div>
+            </div>
+
+            <div id="n-applications" class="card-group" style="grid-column:3; grid-row:9; --cat:var(--c-app); --cat-bg:var(--c-app-bg);">
+              <div class="group-label">APPLICATIONS OF MODERN QUANTUM MECHANICS</div>
+
+              <div id="n-semiconductors" class="card" style="--cat:var(--c-app); --cat-bg:var(--c-app-bg);">
+                <div class="kicker">APPLICATION</div>
+                <span class="chevron">▸</span>
+                <div class="title">Semiconductors &amp; Transistors <span class="yr">(1947)</span></div>
+                <div class="details">
+                  <div class="pkg-line"><b>Use</b>Quantum band-gap theory controls how electrons move through silicon — the foundation of every solid-state computer built since.</div>
+                </div>
+              </div>
+
+              <div id="n-laser" class="card" style="--cat:var(--c-app); --cat-bg:var(--c-app-bg);">
+                <div class="kicker">APPLICATION</div>
+                <span class="chevron">▸</span>
+                <div class="title">The Laser <span class="yr">(1960)</span></div>
+                <div class="details">
+                  <div class="pkg-line"><b>Use</b>Stimulated emission — a mechanism Einstein predicted mathematically back in 1917 — produces a coherent, single-frequency beam of light.</div>
+                </div>
+              </div>
+
+              <div id="n-mri" class="card" style="--cat:var(--c-app); --cat-bg:var(--c-app-bg);">
+                <div class="kicker">APPLICATION</div>
+                <span class="chevron">▸</span>
+                <div class="title">Magnetic Resonance Imaging <span class="yr">(1970s)</span></div>
+                <div class="details">
+                  <div class="pkg-line"><b>Use</b>Strong magnetic fields flip the quantum spin of hydrogen nuclei in water molecules, mapping soft tissue without a single X-ray.</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="n-tunneling" class="card" style="grid-column:1; grid-row:10; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">Quantum Tunneling</div>
+              <div class="details">
+                <div class="desc">A particle can pass through a classically impossible energy barrier — not by going over it, but because its wavefunction never fully vanishes inside it.</div>
+              </div>
+            </div>
+
+            <div id="n-weakinteraction" class="card" style="grid-column:2; grid-row:10; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">The Weak Interaction &amp; The Neutrino</div>
+              <div class="details">
+                <div class="desc">A fourth fundamental force, far weaker than electromagnetism, governs beta decay — and requires an almost massless, almost undetectable particle to keep its energy books balanced.</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <figcaption>Two roots at the top — the heat track (Planck) and the light/vacuum track (Thomson, Fraunhofer &amp; Kirchhoff) — meet twice: first at Bohr in 1913, absorbing Section 01's planetary-collapse dead end on the way in; then for real when Bohr's orbitals and de Broglie's matter waves each spark their own independent, later-proven-equivalent formulation (Heisenberg's matrices, Schrödinger's waves). Everything below that is payoff: two studies resolving Section 01's decay anomalies, and one grouped card holding the three applications that came out of it — stacked, not spread sideways, so the lane stays the same width it's been the whole way down.</figcaption>
+    </figure>
+
+    <div class="callout">
+      <h3>Two tracks, side by side</h3>
+      <p><b>Lane A — the heat track:</b> no vacuum, no projectile — just measuring how much energy radiates out of something hot, and at what colors.</p>
+      <div class="methodrow"><b>Planck, 1900</b>a sealed, heated oven, measured across temperatures</div>
+      <div class="methodrow"><b>Einstein, 1905</b>light of known frequency → a metal plate</div>
+      <p style="margin-top:1.3rem;"><b>Lane B — the light &amp; matter track:</b> passing something through a controlled field or a prism, and reading what comes out the other side.</p>
+      <div class="methodrow"><b>Thomson, 1897</b>cathode rays → electric &amp; magnetic fields</div>
+      <div class="methodrow"><b>Fraunhofer &amp; Kirchhoff, 1814–59</b>sunlight &amp; heated gases → a prism</div>
+      <p>Same Lane A / Lane B split the blueprint uses for every section — here it's heat versus light-and-matter, in Section 01 it was bombardment versus weighing &amp; decay-tracking. Both lanes converge on Bohr in 1913, and both get put on rigorous mathematical footing together in 1925–27.</p>
+    </div>
+    <div class="placeholder-note">Debate Entries — The Bohr–Einstein Debates ("God does not play dice") and Schrödinger's Cat — aren't built yet. They don't fit any of the four existing node types cleanly; see the blueprint's open questions before adding a fifth.</div>
+  </section>
+  </div>
+
+  <div class="tab-panel" id="panel-3">
+    <div class="placeholder-panel">
+      <p class="ph-eyebrow">Placeholder — not yet built</p>
+      <h3>03 — Relativity</h3>
+      <p>How measuring light and gravity rewrote the definitions of space and time.</p>
+      <div class="placeholder-lane"><b>Chapter 1 — Special Relativity (the optical track)</b>Tabletop interferometry — mirrors splitting and racing light beams. Michelson–Morley Experiment (finding no "ether") → Lorentz transformations → Einstein's Special Relativity.</div>
+      <div class="placeholder-lane"><b>Chapter 2 — General Relativity (the geometric/astronomical track)</b>Pure thought experiments (the Equivalence Principle) shifting to astronomical photography. Special Relativity + Gravity → Non-Euclidean Spacetime Geometry → the 1919 Eddington Eclipse Expedition, proving light bends around the Sun.</div>
+      <div class="placeholder-lane"><b>Applications</b>GPS (constant software correction for both Special and General Relativity, or satellite clocks drift) · Particle Accelerator Engineering.</div>
+      <div class="placeholder-lane"><b>Debate Entries</b>The Ether Debate — abandoning the idea that waves need a physical medium to wave through.</div>
+      <div class="placeholder-note">Note for later: this Eddington (1919, the eclipse) is a different contribution from the Eddington already built in the Cosmology tab (1920, stellar fusion) — same "one person, two unrelated entries" pattern already used for Rutherford and Fermi in Section 01.</div>
+      <div class="placeholder-note">Section 01's Nuclear Binding Energy card already points here: Aston's mass spectrograph shows an assembled nucleus weighs less than its separated parts, and classical mechanics has no explanation for missing mass (→ Einstein's Mass–Energy Equivalence, E = mc²). A dead end until this section exists.</div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="panel-4">
+    <div class="placeholder-panel" style="border-style:solid;">
+      <p class="ph-eyebrow">Placeholder — seeded with one relocated branch</p>
+      <h3>04 — Modern Cosmology</h3>
+      <p>How telescopes and nuclear physics combined to reveal the origin and expansion of the universe. Only Lane B's opening move is built so far — relocated here from Section 01, where it started out before this tab existed.</p>
+      <div class="placeholder-lane"><b>Lane A — The Extragalactic Track</b><em>(not built)</em> Giant optical telescopes and redshift spectroscopy. "Standard Candles" (Leavitt measuring Cepheid stars) → Discovery of other galaxies (Hubble) → The Expanding Universe.</div>
+      <div class="placeholder-lane"><b>Lane B — The Nuclear Astrophysics Track</b><em>(seeded below)</em> Applying the new rules of nuclear physics to deep space. Hydrogen Fusion (how stars shine) → Stellar Nucleosynthesis (how stars forge heavier elements).</div>
+      <div class="placeholder-lane"><b>The Merge — The Big Bang Theory (1940s–1960s)</b><em>(not built)</em> Expanding space + primordial nuclear physics suggest a singular origin, confirmed by the accidental discovery of the Cosmic Microwave Background.</div>
+      <div class="placeholder-lane"><b>Applications</b><em>(not built)</em> Satellite telescopes (Hubble, Webb) · Spectroscopic surveying (exoplanets).</div>
+      <div class="placeholder-lane"><b>Debate Entries</b><em>(not built)</em> Big Bang vs. Steady State (Gamow vs. Hoyle, who coined "Big Bang" as an insult) · The Dark Sector.</div>
+    </div>
+
+    <figure style="margin-top:2rem;">
+      <div class="net-scroll">
+        <div class="dg-stage" id="stage-4" style="width:460px;">
+          <svg class="dg-overlay" aria-hidden="true"></svg>
+          <div class="dg-grid" style="grid-template-columns:repeat(3,1fr);">
+
+            <div id="n-eddington" class="card" style="grid-column:1; grid-row:1; --cat:var(--c-pkg); --cat-bg:var(--c-pkg-bg);">
+              <div class="kicker">STUDY</div>
+              <span class="chevron">▸</span>
+              <div class="title">Eddington explains how the Sun shines <span class="yr">(1920)</span></div>
+              <div class="details">
+                <div class="pkg-sub">applies Francis Aston's mass-defect finding from the Nuclear Physics lane (Section 01)</div>
+                <div class="pkg-line"><b>Method</b>Calculates the energy released if hydrogen fuses into helium, using E = mc² on Aston's measured mass difference.</div>
+                <div class="pkg-line"><b>Found</b>Fusion releases enough energy to power a star for billions of years — the Sun's fuel source, finally explained.</div>
+              </div>
+            </div>
+
+            <div id="n-stellarfusion" class="card" style="grid-column:1; grid-row:2; --cat:var(--c-phen); --cat-bg:var(--c-phen-bg);">
+              <div class="kicker">PHENOMENON</div>
+              <span class="chevron">▸</span>
+              <div class="title">Stellar Fusion</div>
+              <div class="details">
+                <div class="desc">Light nuclei fusing together release energy the same way heavy nuclei splitting apart do — the reaction that powers the Sun and every other star.</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <figcaption>Relocated from Section 01, where it originally sat as a fork off Nuclear Binding Energy. The dependency on Aston's mass-defect work is preserved as a note rather than a redrawn edge, since Aston himself lives in the other tab.</figcaption>
+    </figure>
+  </div>
+
+  <section class="footnote-section">
+    <h2>Change log</h2>
+    <p class="eyebrow">Draft 26 — Radioactivity's three parallel studies, regrouped by row</p>
+    <p class="lede">A pure layout instruction from the user turned into a small causal improvement: Rutherford's 1899 alpha/beta classification and Villard's 1900 gamma discovery were previously chained off Becquerel's and Curie's individual studies. Both are really investigations of Radioactivity itself, done independently of which specific study first isolated the phenomenon — so both, plus Rutherford &amp; Soddy's 1902 half-life study, now sit on one row directly under Radioactivity, with the phenomena they reveal (Alpha, Beta, Gamma, Half-Life) on the row beneath, left to right in that order.</p>
+    <div class="fixlist">
+      <div><b>Rutherford 1899 &amp; Villard 1900 ← Radioactivity, not Becquerel/Curie</b><span>Classifying alpha/beta and characterizing gamma are properties of the phenomenon itself, not specific to whichever earlier study happened to isolate it. Both are now direct children of Radioactivity, alongside the half-life study.</span></div>
+      <div><b>Row 3: three parallel studies; Row 4: the four phenomena they reveal</b><span>Rutherford 1899, Villard 1900, and Rutherford &amp; Soddy 1902 sit side by side on row 3. Alpha, Beta, Gamma, and Half-Life sit side by side on row 4, in the same left-to-right order as the studies that revealed them. Row 5 (Rutherford's nucleus discovery, the isotope-studies group) follows unchanged in structure, just shifted down one row.</span></div>
+      <div><b>A stray crossing, caught and fixed</b><span>Moving Half-Life's Dating application group into the newly-shifted row 5 put it in the same column as Half-Life's other child (the Soddy/Thomson isotope-studies group), and the connector jogging between them clipped straight through Dating's box. Moved Dating one column over, into the row's only open slot.</span></div>
+      <div><b>Column alignment was visually lying about row 3 → row 4</b><span>Gamma (col 2, row 3) sat directly above Beta Particle (col 2, row 4), and Rutherford &amp; Soddy's half-life study (col 3, row 3) sat directly above Gamma Rays (col 3, row 4) — so a straight-down read implied Rutherford 1902 → Gamma Rays, when the real edge (correctly wired all along) is Rutherford 1902 → Half-Life, several columns over. The connectors were never wrong, but the columns made them illegible. Moved Gamma to col 3 (now directly above Gamma Rays) and the half-life study to col 4 (now directly above Half-Life), leaving col 2 at row 3 empty — Beta Particle now reads correctly as a diagonal child of Alpha/Beta's classification study in col 1, with nothing false sitting above it.</span></div>
+      <div><b>Row 5: Soddy and Thomson ungrouped, Dating moved to col 4</b><span>Soddy and Thomson's independent 1913 isotope studies no longer share a stacked card-group in col 3 — each is now its own standalone card, Thomson in col 2, Soddy in col 3, both still one row below Half-Life. The Deep Time/Radiocarbon Dating application group moves into the col 4 slot this frees up.</span></div>
+      <div><b>Joliot-Curie's real dependency was never actually drawn — so the edge is cut, not re-aimed</b><span>Joliot-Curie's 1934 induced-radioactivity discovery used the same alpha-bombardment tool as Rutherford's 1911 and 1917–19 work — but unlike those two, it wasn't just a matter of pointing the edge at the right box. The real story needs the neutron (Chadwick, 1932) to correctly balance what a bombardment reaction produces, <i>and</i> the positron (Anderson, 1932 — not represented anywhere in this diagram) to correctly identify what the leftover unstable product then does. Without the positron on the canvas, any single-parent edge into Joliot-Curie would be asserting a false completeness. Cut the incoming edge entirely rather than leave it pointing at a technically-wrong-but-convenient parent (it was sourced from the Atomic Nucleus phenomenon, which motivates <i>why</i> you'd keep probing but not <i>why 1934</i>) — Thomson's 1913 card already establishes the precedent that a card can stand with no drawn parent when the diagram doesn't yet contain its real one.</span></div>
+      <div><b>Isotopes and Aston pulled into col 2, Joliot-Curie/Artificial Radioactivity/Nuclear Medicine relocated to rows 9–11</b><span>Isotopes (row 6) and Aston (row 7) move from col 3 to col 2, landing directly under Thomson (their real, physically-confirming parent) instead of one column off. That freed col 2 at rows 7–8, so Joliot-Curie, Artificial Radioactivity, and Nuclear Medicine — now parentless at the top, per the fix above — relocate to col 3, rows 9–11, stacked directly under each other in true reveals-order.</span></div>
+      <div><b>The transuranics lane moves to col 1, the fission lane to col 2</b><span>Fermi's 1934 study, McMillan &amp; Seaborg's plutonium synthesis, and Plutonium itself move from col 2 into col 1 — the column that was sitting empty below Chadwick and the Neutron anyway. Nuclear Binding Energy, Meitner &amp; Frisch, Nuclear Fission, the Szilard/Fermi/Anderson/Zinn chain-reaction study, and Fermi's 1942 pile all move from col 4 into col 2, which the transuranics lane's move just freed up. Net effect: both lanes now read as clean unbroken vertical lines instead of zig-zagging between cols 2 and 4, and Aston→Binding Energy (row 7→8) is now perfectly column-aligned too. One knock-on fix required: Plutonium's own direct edge to the Manhattan Project (col 1) would otherwise have to jog straight through Fission/Neutron-Mult/Fermi-1942's new col-2 occupants on its way down to row 17 — so the Applications-of-the-Chain-Reaction group moves from col 2 to col 1, back under its actual fuel source, keeping that connector a clean same-column drop with nothing in its path.</span></div>
+      <div><b>The bombardment lane and the isotope-precision lane swap columns</b><span>Isotopes, Aston 1919, and Nuclear Binding Energy move from col 2 into col 3. Joliot-Curie, Artificial Radioactivity, Nuclear Medicine, and Hahn &amp; Strassmann's 1938 study move from col 3 into col 2. A second knock-on fix, same shape as the last one: Nuclear Binding Energy's own direct edge to Meitner &amp; Frisch (a 5-row skip, row 8 → row 13) would otherwise have to cut straight through the newly-packed col 2 — Joliot-Curie, Artificial Radioactivity, Nuclear Medicine, and Hahn now occupy every one of the rows in between. Moved Meitner &amp; Frisch from col 2 to col 3 as well, under Nuclear Binding Energy directly.</span></div>
+      <div><b>Meitner &amp; Frisch back to col 2 — fixed by improving the connector, not the layout</b><span>The col-3 fix above worked but wasn't what was asked for. The actual problem was the connector's jog point sitting at the <i>midpoint</i> of a multi-row skip, which forces the entire horizontal span between source and target columns to be clear at that height. Moved the jog instead to sit just inside the narrow row-gap immediately above the target card — the same gap that already makes adjacent-row edges trivially safe — so a multi-row skip now only needs the <i>source's own column</i> clear along the way, not the full width between source and target. Verified clean across every tab, collapsed and expanded, before trusting it. Meitner &amp; Frisch is back in col 2.</span></div>
+      <div><b>Plutonium's "fuels" edge was conflating two different plutoniums</b><span>Seaborg's 1940–41 cyclotron synthesis made trace quantities — enough to identify a new element, nowhere near bomb-fuel scale. The plutonium that actually fueled Manhattan came from the Hanford B-Reactor, an industrial breeder built to scale Fermi's chain-reaction principle up to bulk production. Added <b>Hanford B-Reactor breeds plutonium (1944)</b>, sourced from Fermi's 1942 pile ("scales up/breeds"), and moved the "fuels" edge to originate there instead of from the Plutonium phenomenon directly. Plutonium itself stays exactly where it was — Seaborg's discovery that the element exists and is fissile is real and stays on the canvas, it just no longer claims to be the thing that fueled the bomb.</span></div>
+      <div><b>Plutonium isn't a dead end — it's Hanford's other real input</b><span>The fix above left Plutonium with an edge in and none out, which reads exactly like the kind of loose end this diagram tries not to leave. But it genuinely does lead somewhere: knowing a fissile, breedable element exists is precisely what motivates building a breeder reactor to produce it in bulk. Added <b>Plutonium → Hanford</b> ("fissile &amp; breedable") as a second parent alongside Fermi's chain reaction — Hanford now reads as a true two-input merge, the same shape as Bohr's three-parent merge in Tab 02, not a single borrowed dependency.</span></div>
+      <div><b>The uranium path: Oak Ridge, the route that sidesteps breeding entirely</b><span>Manhattan's own card already flagged this gap — "Hiroshima's bomb used separately enriched uranium-235 instead — a different fuel, a different path." Added <b>Oak Ridge separates U-235 by calutron (1943–45)</b>, fuels Manhattan directly, parallel to Hanford. The drawn parent is Fermi's 1942 pile, same as Hanford's. One placement fix needed: Fermi's existing edge to the Applications group skips over row 17 and needs its own column (col 2) clear there — Oak Ridge first landed in col 2 and blocked it, moved to col 3.</span></div>
+      <div><b>Nuclear Binding Energy to col 4 frees Aston's column — so the calutron's real lineage gets a drawn line after all</b><span>A calutron is Aston's 1919 mass spectrometer, built to industrial scale — the direct technical ancestor, not just a loose analogy. That edge was left as text only because Aston's own column (col 3) was blocked one row down by Nuclear Binding Energy. Moved Binding Energy to col 4 — its other edge, to Meitner &amp; Frisch, was already a multi-row skip and stays safe there — which leaves col 3 clear from Aston all the way down to Oak Ridge. Added <b>Aston → Oak Ridge</b> ("mass-separation principle, scaled up") as a real drawn edge.</span></div>
+      <div><b>The Applications group re-centered under its three converging sources</b><span>Manhattan now has three real incoming lines — Hanford, Oak Ridge, and the group's own shared edge from Fermi's pile — and sitting in col 1 put it off to one side of all three instead of centered under them. Moved the whole group (Manhattan and Nuclear Power together, still one vertical stack) from col 1 to col 2, the middle column between Hanford (col 1) and Oak Ridge (col 3).</span></div>
+      <div><b>Modern Quantum Mechanics wasn't a phenomenon</b><span>It was categorized PHENOMENON — but a phenomenon is "a fact of nature, true regardless of who found it," and quantum mechanics as a formalism is a human theoretical construct, not a fact about the world; the actual fact (uncertainty, probabilistic wavefunctions) is a consequence of the theory, not the theory itself. Recategorized as STUDY, credited to Dirac's 1926–30 transformation theory — the real synthesis proving Heisenberg's matrix mechanics and Schrödinger's wave mechanics are the same theory. Its column stays single (col 1, aligned with Heisenberg, diagonal from Schrödinger) — the same shape Bohr's own three-parent merge already uses a few rows up, without needing a new visual element. A column-span was tried briefly to avoid "favoring" one parent visually, then reverted: this diagram has never used spanning anywhere else, and Bohr's precedent shows a single column with diagonal incoming lines was never actually a problem.</span></div>
+      <div><b>Tab 02 shifted one column left, to match Tab 01's orientation</b><span>Tab 01's main spine anchors to col 1; Tab 02's Bohr-merge section (rows 3–8) was anchored to col 2/col 3 instead, leaving col 1 idle for six straight rows — the same "sparse column" pattern Tab 01 was fixed for earlier, but felt specifically like the two tabs disagreed on which side carries the weight. Moved Bohr, Orbitals, Heisenberg, and Modern QM from col 2 to col 1, and Einstein, Photon, De Broglie, Matter Waves, and Schrödinger from col 3 to col 2 — both tabs now read left-anchored. Bonus: Electron→Bohr, previously a diagonal, is now a straight same-column line.</span></div>
+      <div><b>The label-collision fix missed one case: edges landing directly on a card-group</b><span>The "scales" label on Fermi's edge into the Applications group rendered right on top of the group's own "APPLICATIONS OF THE CHAIN REACTION" caption — the collision pass only checked edge labels against each other, never against a <code>.group-label</code>. Added every group-label's box as a fixed obstacle in the same nudge pass. Verified zero overlaps against group-labels too, not just between edge labels.</span></div>
+      <div><b>A visual pass: wider cards, a calmer cross-reference color, and a real label-overlap bug fixed</b><span>Four things, one round. <b>Wider stages</b> — Tab 01 went 610px→920px, Tab 02 490px→660px — cutting the "resolved in…" pointer from six wrapped lines down to about four, with plenty of room left in the full-bleed scroll container. <b>A dedicated color</b> for that pointer (a muted slate-blue, new <code>--c-xref</code> token) instead of reusing the alarm-red reserved for the actual "Anomaly" warning — the pointer is a cross-reference, not a problem flag, and was reading as one. <b>Every edge label normalized</b> to a short verb with no repeated year (the year's already on the source or target card's own title) — "classified, 1899" → <i>classifies</i>, "scaled up &amp; weaponized" → <i>scales</i>, and so on, across all 40 edges in Tab 01 and 20 in Tab 02. <b>A real bug, caught from a screenshot, not the crossing-check script</b>: several edge labels were rendering on top of each other — "characterized, 1900" and "tracked, 1902" merging into "characterized, 19 tracked, 1902" — because the connector-drawing function never checked label-vs-label overlap, only path-vs-card. Added a collision pass to <code>renderLane</code>: after placing every label, it nudges any that overlap a previously-placed one straight down until clear. Verified zero label overlaps and zero card crossings across both tabs, collapsed and expanded, before trusting any of it.</span></div>
+    </div>
+    <p class="eyebrow">Draft 25 — the causal graph, corrected</p>
+    <p class="lede">The previous draft got the layout right but the causality wrong in several places, caught by the user reviewing the actual dependencies rather than the column math. Fixed properly this time: every edge below traces a real physical dependency, not a placement convenience.</p>
+    <div class="fixlist">
+      <div><b>Rutherford's nucleus discovery ← the Alpha Particle, not Radioactivity</b><span>His own Method line says it: "fires alpha particles at gold foil." The probe is the direct dependency — alpha particles had to be classified first (Rutherford, 1899) before they could be fired at anything. Half-Life stays sourced from Radioactivity directly, correctly, since decay rate doesn't depend on knowing what alpha/beta/gamma physically are.</span></div>
+      <div><b>Nuclear Medicine ← Artificial Radioactivity, not Radioactivity</b><span>The card's own text already said "nearly every isotope in a hospital today exists because of artificial radioactivity" — the edge just never matched. Fixed.</span></div>
+      <div><b>Deep Time &amp; Radiocarbon Dating ← Half-Life, not Radioactivity or Isotopes</b><span>Both are decay-rate clocks; that's the actual mechanism, restoring the sourcing this diagram had before this round's detour through two wrong parents.</span></div>
+      <div><b>Mutation Breeding &amp; Radiation Safety — cut, not relocated</b><span>Muller's real 1927 apparatus was an X-ray tube. X-rays aren't radioactivity — different mechanism entirely — and aren't represented anywhere else in this diagram, so these two never had a genuine causal parent here. Removed rather than left misattributed.</span></div>
+      <div><b>Soddy &amp; Thomson, grouped</b><span>Both independently confirm isotopes in 1913. Previously Thomson sat three columns away from Isotopes with a long diagonal connector for no causal reason — he has no other dependency in this tab. Grouped with Soddy, directly above Isotopes.</span></div>
+      <div><b>Alpha, Beta &amp; Gamma phenomenon cards</b><span>Off their 1899/1900 classification studies, each carrying its own anomaly — alpha's impossible escape, beta's missing energy, gamma's wave/particle contradiction — into Section 02. No extra column needed once the edges above were corrected; the whole tab stays at 4 columns.</span></div>
+    </div>
+  </section>
+
+  <section class="footnote-section">
+    <h2>Legend &amp; rule</h2>
+    <div class="readkey">
+      <div class="readkey-item"><div class="rk-type" style="color:var(--c-phen)">⬡ phenomenon <span style="opacity:0.6">(click to expand)</span></div><div class="rk-def">a fact of nature — true whether or not anyone found it yet</div></div>
+      <div class="readkey-item"><div class="rk-type" style="color:var(--c-pkg)">▮ study <span style="opacity:0.6">(click to expand)</span></div><div class="rk-def">who found or explained it, the method they used, what they found</div></div>
+      <div class="readkey-item"><div class="rk-type" style="color:var(--c-app)">▮ application <span style="opacity:0.6">(click to expand)</span></div><div class="rk-def">where it gets put to practical use, outside the research itself</div></div>
+    </div>
+    <p class="rule-line"><b>The rule:</b> every arrow should have a legible outcome — but that outcome doesn't have to be a phenomenon. Study → study is normal, especially where the history is genuinely iterative. A phenomenon box only belongs where something is a real standalone fact of nature, nameable on its own terms. Three types only — no separate box for a dead end. Where the physics known in one section can't explain something, that box carries a labeled "Anomaly" line inside its details and an always-visible <span class="outgoing" style="display:inline; margin:0; padding:0.12rem 0.45rem;">↗ resolved in…</span> pointer — text, not a drawn edge, since the section it points to is a different tab, not a node on this canvas. The receiving card, over there, carries a matching "⇠ resolves…" line, so the connection reads from either end without either side needing a card of its own.</p>
+  </section>
+
+  <footer>Draft 26 of an in-progress remap of modules/quantum-nuclear-relativity.json. Facts above are drawn from general physics-history knowledge, not yet cross-checked against a primary source for this write-up — verify before writing any of it into the folio.</footer>
+
+</div>
+
+<script>
+(function(){
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function renderLane(stageId, edges){
+    var stage = document.getElementById(stageId);
+    if(!stage) return;
+    var grid = stage.querySelector('.dg-grid');
+    var svg = stage.querySelector('.dg-overlay');
+    if(!grid || !svg) return;
+
+    var old = svg.querySelectorAll('.dg-edge, .dg-edge-label, .dg-edge-label-bg');
+    for(var k=0;k<old.length;k++){ old[k].parentNode.removeChild(old[k]); }
+
+    var stageRect = stage.getBoundingClientRect();
+    var w = grid.offsetWidth, h = grid.offsetHeight;
+    svg.setAttribute('width', w);
+    svg.setAttribute('height', h);
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+
+    var rowBottomMax = {};
+    grid.querySelectorAll(':scope > .card, :scope > .card-group').forEach(function(el){
+      var rowNum = parseInt(el.style.gridRow, 10);
+      var b = el.getBoundingClientRect().bottom - stageRect.top;
+      if(!(rowNum in rowBottomMax) || b > rowBottomMax[rowNum]) rowBottomMax[rowNum] = b;
+    });
+
+    var placedLabels = [];
+    edges.forEach(function(e){
+      var fromEl = document.getElementById(e[0]);
+      var toEl = document.getElementById(e[1]);
+      if(!fromEl || !toEl) return;
+      var fromRowEl = fromEl.style.gridRow ? fromEl : fromEl.closest('.card-group');
+      var fr = fromRowEl.getBoundingClientRect();
+      var tr = toEl.getBoundingClientRect();
+      var fromRow = parseInt(fromRowEl.style.gridRow, 10);
+      var x1 = fr.left - stageRect.left + fr.width/2;
+      var y0 = fr.bottom - stageRect.top;
+      var safeY = rowBottomMax[fromRow] + 3;
+      var x2 = tr.left - stageRect.left + tr.width/2;
+      var y2 = tr.top - stageRect.top;
+      var jogY = y2 - 11;
+
+      var path = document.createElementNS(NS,'path');
+      path.setAttribute('d', 'M'+x1+','+y0+' L'+x1+','+jogY+' L'+x2+','+jogY+' L'+x2+','+y2);
+      path.setAttribute('class','dg-edge');
+      path.setAttribute('marker-end','url(#arrow)');
+      svg.appendChild(path);
+
+      var text = document.createElementNS(NS,'text');
+      text.setAttribute('class','dg-edge-label');
+      text.setAttribute('text-anchor','middle');
+      var labelX = (x1+x2)/2;
+      text.setAttribute('x', labelX);
+      text.setAttribute('y', jogY - 3);
+      text.textContent = e[2];
+      svg.appendChild(text);
+
+      var bbox = text.getBBox();
+      var pad = 3.5;
+      var rect = document.createElementNS(NS,'rect');
+      rect.setAttribute('x', bbox.x - pad);
+      rect.setAttribute('y', bbox.y - 1.5);
+      rect.setAttribute('width', bbox.width + pad*2);
+      rect.setAttribute('height', bbox.height + 3);
+      rect.setAttribute('rx', 3);
+      rect.setAttribute('class','dg-edge-label-bg');
+      svg.insertBefore(rect, text);
+
+      placedLabels.push({text:text, rect:rect, x:bbox.x-pad, y:bbox.y-1.5, w:bbox.width+pad*2, h:bbox.height+3});
+    });
+
+    function boxesOverlap(a,b){
+      return !(a.x+a.w <= b.x || b.x+b.w <= a.x || a.y+a.h <= b.y || b.y+b.h <= a.y);
+    }
+    var groupLabelBoxes = [];
+    grid.querySelectorAll(':scope > .card-group > .group-label').forEach(function(gl){
+      var r = gl.getBoundingClientRect();
+      groupLabelBoxes.push({x:r.left-stageRect.left, y:r.top-stageRect.top, w:r.width, h:r.height});
+    });
+    for(var li=0; li<placedLabels.length; li++){
+      var cur = placedLabels[li];
+      var moved = true, guard = 0;
+      while(moved && guard < 20){
+        moved = false;
+        groupLabelBoxes.forEach(function(gb){
+          if(boxesOverlap(cur, gb)){
+            var dy = cur.h + 3;
+            cur.y += dy;
+            cur.text.setAttribute('y', parseFloat(cur.text.getAttribute('y')) + dy);
+            cur.rect.setAttribute('y', parseFloat(cur.rect.getAttribute('y')) + dy);
+            moved = true;
+          }
+        });
+        for(var lj=0; lj<li; lj++){
+          if(boxesOverlap(cur, placedLabels[lj])){
+            var dy = cur.h + 3;
+            cur.y += dy;
+            cur.text.setAttribute('y', parseFloat(cur.text.getAttribute('y')) + dy);
+            cur.rect.setAttribute('y', parseFloat(cur.rect.getAttribute('y')) + dy);
+            moved = true;
+          }
+        }
+        guard++;
+      }
+    }
+  }
+
+  var lane1Edges = [
+    ['n-becquerel','n-radioactivity','discovers'],
+    ['n-curie','n-radioactivity','isolates'],
+    ['n-radioactivity','n-alphabeta','classifies'],
+    ['n-radioactivity','n-gamma','characterizes'],
+    ['n-alphabeta','n-alphaparticle','reveals'],
+    ['n-alphabeta','n-betaparticle','reveals'],
+    ['n-gamma','n-gammarays','reveals'],
+    ['n-radioactivity','n-decaylaw','tracks'],
+    ['n-alphaparticle','n-rutherford1911','probes'],
+    ['n-halflife','n-dating','applies'],
+    ['n-artificialradioactivity','n-nucmed','enables'],
+    ['n-decaylaw','n-halflife','reveals'],
+    ['n-halflife','n-soddy','investigates'],
+    ['n-rutherford1911','n-nucleus','reveals'],
+    ['n-nucleus','n-rutherford1919','probes'],
+    ['n-soddy','n-isotopes','proposes'],
+    ['n-thomson1913','n-isotopes','confirms'],
+    ['n-rutherford1919','n-proton','reveals'],
+    ['n-isotopes','n-aston','measures'],
+    ['n-proton','n-chadwick','predicts'],
+    ['n-aston','n-bindingenergy','reveals'],
+    ['n-chadwick','n-neutron','reveals'],
+    ['n-neutron','n-fermi34','probes'],
+    ['n-joliotcurie','n-artificialradioactivity','reveals'],
+    ['n-artificialradioactivity','n-fermi34','extends'],
+    ['n-fermi34','n-hahn','puzzles'],
+    ['n-fermi34','n-seaborg','resolves'],
+    ['n-bindingenergy','n-meitner','informs'],
+    ['n-hahn','n-meitner','interprets'],
+    ['n-seaborg','n-plutonium','creates'],
+    ['n-meitner','n-fission','explains'],
+    ['n-fission','n-neutronmult','measures'],
+    ['n-neutronmult','n-fermi42','confirms'],
+    ['n-fermi42','n-applications1','scales'],
+    ['n-fermi42','n-hanford','breeds'],
+    ['n-plutonium','n-hanford','enables'],
+    ['n-hanford','n-manhattan','fuels'],
+    ['n-fermi42','n-oakridge','separates'],
+    ['n-aston','n-oakridge','extends'],
+    ['n-oakridge','n-manhattan','fuels']
+  ];
+
+  var lane2Edges = [
+    ['n-thomson1897','n-electron','reveals'],
+    ['n-fraunhofer','n-emissionspectra','reveals'],
+    ['n-planck','n-quantum','reveals'],
+    ['n-electron','n-bohr','motivates'],
+    ['n-emissionspectra','n-bohr','motivates'],
+    ['n-quantum','n-bohr','applies'],
+    ['n-bohr','n-orbitals','reveals'],
+    ['n-quantum','n-einstein','applies'],
+    ['n-einstein','n-photon','reveals'],
+    ['n-photon','n-debroglie','extends'],
+    ['n-debroglie','n-matterwaves','reveals'],
+    ['n-orbitals','n-heisenberg','motivates'],
+    ['n-matterwaves','n-schrodinger','motivates'],
+    ['n-heisenberg','n-modernqm','informs'],
+    ['n-schrodinger','n-modernqm','informs'],
+    ['n-modernqm','n-gamow','applies'],
+    ['n-modernqm','n-fermibeta','applies'],
+    ['n-modernqm','n-applications','enables'],
+    ['n-gamow','n-tunneling','reveals'],
+    ['n-fermibeta','n-weakinteraction','reveals']
+  ];
+
+  var lane4Edges = [
+    ['n-eddington','n-stellarfusion','reveals']
+  ];
+
+  var edgesByStage = { 'stage-1': lane1Edges, 'stage-2': lane2Edges, 'stage-4': lane4Edges };
+  var panelByStage = { 'stage-1': 'panel-1', 'stage-2': 'panel-2', 'stage-4': 'panel-4' };
+
+  document.querySelectorAll('.card').forEach(function(card){
+    card.addEventListener('click', function(){
+      card.classList.toggle('expanded');
+      var stageEl = card.closest('.dg-stage');
+      if(stageEl && edgesByStage[stageEl.id]) renderLane(stageEl.id, edgesByStage[stageEl.id]);
+    });
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var target = btn.getAttribute('data-tab');
+      document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+      document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
+      btn.classList.add('active');
+      var panel = document.getElementById(target);
+      panel.classList.add('active');
+      Object.keys(panelByStage).forEach(function(stageId){
+        if(panelByStage[stageId] === target) renderLane(stageId, edgesByStage[stageId]);
+      });
+    });
+  });
+
+  function renderActive(){
+    Object.keys(edgesByStage).forEach(function(stageId){ renderLane(stageId, edgesByStage[stageId]); });
+  }
+
+  renderActive();
+  window.addEventListener('load', renderActive);
+  if(document.fonts && document.fonts.ready){ document.fonts.ready.then(renderActive); }
+  window.addEventListener('resize', renderActive);
+})();
+</script>
